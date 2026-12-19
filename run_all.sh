@@ -1,12 +1,8 @@
 #!/bin/bash
 # Замеры времени по числу потоков/процессов (на вычислительном узле, после salloc).
-#
-#   bash run_all.sh threads [N]   pthreads и OpenMP, 1..48 потоков        (salloc -N 1 -p tornado)
-#   bash run_all.sh mpi [N]       C+MPI и Python+MPI, 1..112 процессов    (salloc -N 4 --ntasks-per-node=28 -p tornado)
-#
 # N - размер матрицы (по умолчанию 2400; для Python+MPI берётся N/2, он медленнее).
 # Каждая конфигурация запускается 3 раза. Вывод - строки RESULT (дублируются в results_<режим>.txt).
-# MPI запускается через MPI_LAUNCH (по умолчанию "mpirun -np {np}", на СК можно "srun -n {np}").
+# MPI запускается через mpirun -np {np}"
 MODE=${1:-threads}; N=${2:-2400}; PYN=$((N / 2))
 MPI_LAUNCH=${MPI_LAUNCH:-"mpirun -np {np}"}
 cd "$(dirname "$0")"
