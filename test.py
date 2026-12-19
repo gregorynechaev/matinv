@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Тесты корректности всех 4 реализаций (сборка + запуск + сверка с numpy.linalg.inv).
 
-Запуск:  python3 test.py
-Переменные окружения (если нужно):
-  MPI_LAUNCH="mpirun -np {np}"   как запускать MPI (на СК можно "srun -n {np}")
-  SKIP=pympi                     какие реализации пропустить (pthreads,omp,mpi,pympi)
-
 Эталон - numpy.linalg.inv. Результат верен, если
   max|X - X_ref| / max|X_ref| <= tol  и  max|A X - I| <= tol * max(1, max|A|),
 tol = max(1e-12, 100 * cond(A) * eps) (допуск растёт с числом обусловленности).
