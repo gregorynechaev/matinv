@@ -1,9 +1,6 @@
 /* Обращение матрицы методом Гаусса-Жордана (выбор ведущего по столбцу). C + POSIX threads.
  * Потоки создаются один раз. На каждом шаге k: поток 0 ищет ведущий, меняет строки, нормирует
  * строку k -> барьер -> каждый поток вычитает строку k из своего блока строк -> барьер.
- *
- * Сборка:  gcc -O3 -march=native -pthread -o inv_pthreads inv_pthreads.c -lm
- * Запуск:  ./inv_pthreads N|file.bin [потоки] [-o out.bin]
  */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
@@ -17,7 +14,7 @@
 /* ---- общий для всех версий код: матрица и проверка ----
  * Вход: либо размер N (матрица генерируется детерминированно: A[i][j] = hash(i*N+j) в [-1,1],
  * одинаково во всех 4 версиях), либо путь к бинарному файлу (int32 n + n*n double по строкам).
- * Вырожденной считаем матрицу, если ведущий элемент <= 1e-12 * max|A| (код возврата 2). */
+ * Вырожденной считаем матрицу, если ведущий элемент <= 1e-12 * max|A| */
 #define SING_EPS 1e-12
 static uint64_t hash64(uint64_t x) {
     x += 0x9E3779B97F4A7C15ULL;
@@ -43,7 +40,7 @@ static void get_row(FILE *f, int n, int g, double *dst) {
     } else for (int j = 0; j < n; j++) dst[j] = gen_elem((uint64_t)g * n + j);
 }
 static void save_header(FILE *f, int n) { int32_t n32 = n; fwrite(&n32, 4, 1, f); }
-/* Проверка результата: ||A*(X*x) - x||_max / ||x||_max для x_j = 1 + (j mod 7). Стоимость O(n^2). */
+/* Проверка результата: ||A*(X*x) - x||_max / ||x||_max для x_j = 1 + (j mod 7) */
 static double xvec(int j) { return 1.0 + (j % 7); }
 
 #include <pthread.h>
